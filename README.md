@@ -1,5 +1,11 @@
 # Janus
 
+> **Disclaimer — personal project**
+>
+> This is a personal project, provided **"as is"** and **without warranty of any kind**, express or implied. To the maximum extent permitted by law, I **reject any and all liability** for any loss, damage, data loss, security incident, downtime or other harm arising from the use, deployment, modification or misconfiguration of this software, its images or this documentation.
+>
+> Support is provided only on a **voluntary, best-effort basis**, when I am able and willing to do so. It is not guaranteed and may stop at any time. You are responsible for reviewing the security, licensing and compliance of your own deployment and for keeping your own backups.
+
 Janus is a modular IT asset inventory: a searchable catalogue, a visual location tree (site → building → floor → room → desk) and one place where every device, its state and its assignment live.
 
 This repository distributes the **published Docker images** and the documentation needed to run them. The application source is maintained in a private repository.
