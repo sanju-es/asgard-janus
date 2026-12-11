@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-janus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-janus}
+    volumes:
+      - janus_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: ghcr.io/sanju-es/asgard-janus-backend:${JANUS_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      JANUS_ENV: ${JANUS_ENV:-dev}
+      JANUS_PORT: "8080"
+      JANUS_DB_DSN: postgres://${POSTGRES_USER:-janus}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-janus}?sslmode=disable
+      JANUS_JWT_SECRET: ${JANUS_JWT_SECRET:?set JANUS_JWT_SECRET in .env}
+      JANUS_CORS_ORIGINS: ${JANUS_PUBLIC_URL:-http://localhost:8080}
+      JANUS_PUBLIC_URL: ${JANUS_PUBLIC_URL:-http://localhost:8080}
+      JANUS_MIGRATE: "true"
+      JANUS_SECURE_COOKIE: ${JANUS_SECURE_COOKIE:-false}
+      JANUS_ADMIN_EMAIL: ${JANUS_ADMIN_EMAIL:-admin@janus.local}
+      JANUS_SEED_EXAMPLE: ${JANUS_SEED_EXAMPLE:-true}
+      JANUS_MAIL_TRANSPORT: ${JANUS_MAIL_TRANSPORT:-log}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  frontend:
+    image: ghcr.io/sanju-es/asgard-janus-frontend:${JANUS_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "${JANUS_HTTP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  janus_pgdata:
