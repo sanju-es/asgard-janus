@@ -50,19 +50,18 @@ Open <http://localhost:8080>.
 The first start creates the superuser `admin@janus.local` and prints a temporary password **once** in the backend log:
 
 ```bash
-docker compose logs backend | grep -A2 "superuser created"
+docker compose logs janus | grep -A2 "superuser created"
 ```
 
 Sign in, change the password, and explore the security and network example data. The asset catalogue starts empty; the screenshots below use a separate demo dataset. The default compose profile runs in development mode, seeds the example users and network, and logs email instead of sending it. It is not a production configuration.
 
-### Published images
+### Published image
 
 | Image | Purpose |
 | --- | --- |
-| `ghcr.io/sanju-es/asgard-janus-backend:<tag>` | Go API, migrations and seed |
-| `ghcr.io/sanju-es/asgard-janus-frontend:<tag>` | Built Vue client served by nginx, proxies `/api` to the backend |
+| `ghcr.io/sanju-es/asgard-janus:<tag>` | One container with the Go API, the embedded migrations and the compiled Vue client served by nginx; `/api` is proxied internally |
 
-Pin `JANUS_VERSION` in `.env` to a released tag; `latest` is convenient for a first look but not for production. The compose file pulls both images and starts PostgreSQL 16.
+Pin `JANUS_VERSION` in `.env` to a released tag; `latest` is convenient for a first look but not for production. The compose file pulls this image and starts PostgreSQL 16 alongside it.
 
 ## Configuration
 
@@ -87,16 +86,17 @@ See [`.env.example`](.env.example) for the full demo profile.
 - Configure SMTP (`JANUS_MAIL_TRANSPORT=smtp`, host, port, user, password, from); the log transport is development-only.
 - Disable the demo seed (`JANUS_SEED_EXAMPLE=false`) and do not publish the database port.
 - Pin image tags and take PostgreSQL backups of the `janus_pgdata` volume.
+- The container listens on 8080; terminate TLS in front of it (reverse proxy or ingress) and forward `/` and `/api`.
 - Keep the admin account and the bootstrap password out of the repository; rotate credentials after the first login.
 - Review the security findings recorded in the private source repository before exposing the service.
 
 ## Architecture
 
 ```
-browser ──► frontend image (nginx :80) ──/api──► backend image (Go :8080) ──► PostgreSQL 16
+browser ──► janus image (nginx :8080 ──/api──► Go API :8081) ──► PostgreSQL 16
 ```
 
-The backend applies the embedded migrations on startup (`JANUS_MIGRATE=true`), bootstraps the superuser when the database is empty and optionally seeds the example dataset. Uploaded photos and plans live in PostgreSQL, so the database volume is the only stateful volume.
+One application container holds the web client and the API; the database is the only separate service. The API applies the embedded migrations on startup (`JANUS_MIGRATE=true`), bootstraps the superuser when the database is empty and optionally seeds the example dataset. Uploaded photos and plans live in PostgreSQL, so the database volume is the only stateful volume.
 
 ## Repository scope
 
