@@ -109,4 +109,4 @@ It does **not** contain the application source, credentials or production data. 
 
 ## License
 
-Proprietary. The source code is private; the images are distributed for evaluation and deployment under the owner's terms. Third-party components keep their own licences.
+Released under the [ISC License](LICENSE). The images and this documentation are distributed under the same terms; the source code is maintained in a private repository. Third-party components keep their own licences.
