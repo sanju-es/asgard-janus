@@ -103,7 +103,8 @@ The backend applies the embedded migrations on startup (`JANUS_MIGRATE=true`), b
 This public repository contains only:
 
 - the published image references and the Compose file;
-- the runtime documentation and screenshots in this README.
+- the runtime documentation and screenshots in this README;
+- the ISC [LICENSE](LICENSE).
 
 It does **not** contain the application source, credentials or production data. The screenshots use fictional demo data.
 
