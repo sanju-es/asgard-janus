@@ -1,113 +1,113 @@
 # Janus
 
-> **Disclaimer — personal project**
+> **Aviso — proyecto personal**
 >
-> This is a personal project, provided **"as is"** and **without warranty of any kind**, express or implied. To the maximum extent permitted by law, I **reject any and all liability** for any loss, damage, data loss, security incident, downtime or other harm arising from the use, deployment, modification or misconfiguration of this software, its images or this documentation.
+> Este es un proyecto personal, entregado **«tal cual»** y **sin garantía de ningún tipo**, expresa ni implícita. Hasta donde permite la ley, **rechazo cualquier responsabilidad** por pérdidas, daños, pérdida de datos, incidentes de seguridad, caídas u otros perjuicios derivados del uso, el despliegue, la modificación o una mala configuración de este software, de sus imágenes o de esta documentación.
 >
-> Support is provided only on a **voluntary, best-effort basis**, when I am able and willing to do so. It is not guaranteed and may stop at any time. You are responsible for reviewing the security, licensing and compliance of your own deployment and for keeping your own backups.
+> El soporte se presta solo de forma **voluntaria y según disponibilidad**, cuando puedo y quiero hacerlo. No está garantizado y puede cesar en cualquier momento. Cada usuario es responsable de revisar la seguridad, las licencias y el cumplimiento de su propio despliegue, y de mantener sus propias copias de seguridad.
 
-Janus is a modular IT asset inventory: a searchable catalogue, a visual location tree (site → building → floor → room → desk) and one place where every device, its state and its assignment live.
+Janus es un inventario modular de activos de TI: un catálogo consultable, un árbol visual de ubicaciones (sitio → edificio → planta → sala → mesa) y un único lugar donde vive cada dispositivo, su estado y su asignación.
 
-This repository distributes the **published Docker images** and the documentation needed to run them. The application source is maintained in a private repository.
+Este repositorio distribuye las **imágenes Docker publicadas** y la documentación necesaria para ejecutarlas. El código fuente de la aplicación se mantiene en un repositorio privado.
 
-![Janus sign-in](screenshots/01-login.jpeg)
+![Inicio de sesión de Janus](screenshots/01-login.jpeg)
 
-## What it does
+## Qué hace
 
-- **Inventory for any asset type** — categories define the fields, so monitors, laptops, switches, phones or printers share one list without a table per type.
-- **Locations as a tree** — sites, buildings, floors, rooms and desks; every place shows the assets assigned directly to it, grouped behind an asset count and expandable in place. Assets can be moved to another location or unassigned without deleting them.
-- **Catalogue** — nested categories, a global field dictionary and per-category containment.
-- **Effective location** — an asset inherits the location of its container, so a card inside a rack inside a room is still found from the room.
-- **States, search and filters** — state, location, free text and category-aware columns.
-- **Sessions and permissions** — httpOnly cookie sessions, groups with per-module read/manage levels and a superuser for metadata.
-- **Plans and photos** — one plan per site/building/floor and one photo per place, stored in PostgreSQL.
-- **Logical network** (included module) — VLANs, subnets and an address grid.
+- **Inventario para cualquier tipo de activo** — las categorías definen los campos, así que monitores, portátiles, switches, teléfonos o impresoras comparten una sola lista sin una tabla por tipo.
+- **Ubicaciones en árbol** — sitios, edificios, plantas, salas y mesas; cada lugar muestra los activos asignados directamente a él, agrupados por categoría detrás de un contador y desplegables en el sitio. Los activos se pueden mover a otra ubicación o quedar sin asignar sin borrarlos.
+- **Catálogo** — categorías anidadas, un diccionario global de campos y contención por categoría.
+- **Ubicación efectiva** — un activo hereda la ubicación de su contenedor, de modo que una tarjeta dentro de un rack dentro de una sala se sigue encontrando desde la sala.
+- **Estados, búsqueda y filtros** — estado, ubicación, texto libre y columnas según la categoría.
+- **Sesiones y permisos** — sesiones en cookie httpOnly, grupos con niveles de lectura y gestión por módulo y un superusuario para los metadatos.
+- **Planos y fotos** — un plano por sitio, edificio o planta y una foto por lugar, guardados en PostgreSQL.
+- **Red lógica** (módulo incluido) — VLANs, subredes y una cuadrícula de direcciones.
 
-![Inventory categories](screenshots/02-inventory.jpeg)
+![Categorías del inventario](screenshots/02-inventory.jpeg)
 
-| Assets | Asset form |
+| Activos | Formulario de activo |
 | --- | --- |
-| ![Assets inventory](screenshots/03-assets.jpeg) | ![Asset form](screenshots/05-asset-form.jpeg) |
+| ![Inventario de activos](screenshots/03-assets.jpeg) | ![Formulario de activo](screenshots/05-asset-form.jpeg) |
 
-| Locations with assigned assets | Catalogue |
+| Ubicaciones con sus activos | Catálogo |
 | --- | --- |
-| ![Locations tree](screenshots/04-locations.jpeg) | ![Catalogue](screenshots/06-catalogue.jpeg) |
+| ![Árbol de ubicaciones](screenshots/04-locations.jpeg) | ![Catálogo](screenshots/06-catalogue.jpeg) |
 
-## Quick start
+## Inicio rápido
 
-Requirements: Docker Engine or Docker Desktop with Compose v2.
+Requisitos: Docker Engine o Docker Desktop con Compose v2.
 
 ```bash
 cp .env.example .env
-# Edit .env and set a JANUS_JWT_SECRET of at least 32 bytes:
+# Edita .env y define un JANUS_JWT_SECRET de al menos 32 bytes:
 #   openssl rand -base64 48
 
 docker compose up -d
 ```
 
-Open <http://localhost:8080>.
+Abre <http://localhost:8080>.
 
-The first start creates the superuser `admin@janus.local` and prints a temporary password **once** in the backend log:
+El primer arranque crea el superusuario `admin@janus.local` e imprime una contraseña temporal **una sola vez** en el log del contenedor:
 
 ```bash
 docker compose logs janus | grep -A2 "superuser created"
 ```
 
-Sign in, change the password, and explore the security and network example data. The asset catalogue starts empty; the screenshots below use a separate demo dataset. The default compose profile runs in development mode, seeds the example users and network, and logs email instead of sending it. It is not a production configuration.
+Inicia sesión, cambia la contraseña y explora los datos de ejemplo de seguridad y red. El catálogo de activos empieza vacío; las capturas de arriba usan un conjunto de datos de demostración aparte. El perfil del compose por defecto arranca en modo desarrollo, siembra los usuarios y la red de ejemplo y registra el correo en el log en vez de enviarlo. No es una configuración de producción.
 
-### Published image
+### Imagen publicada
 
-| Image | Purpose |
+| Imagen | Propósito |
 | --- | --- |
-| `ghcr.io/sanju-es/asgard-janus:<tag>` | One container with the Go API, the embedded migrations and the compiled Vue client served by nginx; `/api` is proxied internally |
+| `ghcr.io/sanju-es/asgard-janus:<tag>` | Un solo contenedor con la API de Go, las migraciones embebidas y el cliente Vue compilado servido por nginx; `/api` se redirige internamente |
 
-Pin `JANUS_VERSION` in `.env` to a released tag; `latest` is convenient for a first look but not for production. The compose file pulls this image and starts PostgreSQL 16 alongside it.
+Fija `JANUS_VERSION` en `.env` a una etiqueta publicada; `latest` es cómodo para una primera prueba, pero no para producción. El compose descarga esta imagen y arranca PostgreSQL 16 junto a ella.
 
-## Configuration
+## Configuración
 
-| Variable | Default in the demo compose | Notes |
+| Variable | Valor por defecto en el compose de demostración | Notas |
 | --- | --- | --- |
-| `JANUS_HTTP_PORT` | `8080` | Host port of the web client |
-| `JANUS_PUBLIC_URL` | `http://localhost:8080` | Public origin used in links and CORS |
-| `JANUS_JWT_SECRET` | — | **Required**, at least 32 bytes, no whitespace |
-| `JANUS_ENV` | `dev` | `production` enables the hardening rules |
-| `JANUS_SECURE_COOKIE` | `false` | Must be `true` behind HTTPS |
-| `JANUS_SEED_EXAMPLE` | `true` | Demo seed; refused in production |
-| `JANUS_MAIL_TRANSPORT` | `log` | `smtp` is required in production |
-| `JANUS_ADMIN_EMAIL` | `admin@janus.local` | Bootstrap superuser |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `janus` / — / `janus` | Bundled database; the password is required |
+| `JANUS_HTTP_PORT` | `8080` | Puerto del host para el cliente web |
+| `JANUS_PUBLIC_URL` | `http://localhost:8080` | Origen público usado en enlaces y CORS |
+| `JANUS_JWT_SECRET` | — | **Obligatorio**, al menos 32 bytes, sin espacios |
+| `JANUS_ENV` | `dev` | `production` activa las reglas de endurecimiento |
+| `JANUS_SECURE_COOKIE` | `false` | Debe ser `true` detrás de HTTPS |
+| `JANUS_SEED_EXAMPLE` | `true` | Datos de demostración; se rechaza en producción |
+| `JANUS_MAIL_TRANSPORT` | `log` | `smtp` es obligatorio en producción |
+| `JANUS_ADMIN_EMAIL` | `admin@janus.local` | Superusuario inicial |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `janus` / — / `janus` | Base de datos incluida; la contraseña es obligatoria |
 
-See [`.env.example`](.env.example) for the full demo profile.
+Consulta [`.env.example`](.env.example) para ver el perfil de demostración completo.
 
-## Production checklist
+## Lista de comprobación para producción
 
-- Put the web client behind **HTTPS** and set `JANUS_ENV=production` and `JANUS_SECURE_COOKIE=true`.
-- Use a random `JANUS_JWT_SECRET` (32+ bytes) and a strong database password.
-- Configure SMTP (`JANUS_MAIL_TRANSPORT=smtp`, host, port, user, password, from); the log transport is development-only.
-- Disable the demo seed (`JANUS_SEED_EXAMPLE=false`) and do not publish the database port.
-- Pin image tags and take PostgreSQL backups of the `janus_pgdata` volume.
-- The container listens on 8080; terminate TLS in front of it (reverse proxy or ingress) and forward `/` and `/api`.
-- Keep the admin account and the bootstrap password out of the repository; rotate credentials after the first login.
-- Review the security findings recorded in the private source repository before exposing the service.
+- Pon el cliente web detrás de **HTTPS** y define `JANUS_ENV=production` y `JANUS_SECURE_COOKIE=true`.
+- Usa un `JANUS_JWT_SECRET` aleatorio (32+ bytes) y una contraseña de base de datos fuerte.
+- Configura SMTP (`JANUS_MAIL_TRANSPORT=smtp`, host, puerto, usuario, contraseña y remitente); el transporte de log es solo para desarrollo.
+- Desactiva los datos de demostración (`JANUS_SEED_EXAMPLE=false`) y no publiques el puerto de la base de datos.
+- Fija las etiquetas de las imágenes y haz copias de seguridad de PostgreSQL del volumen `janus_pgdata`.
+- El contenedor escucha en el 8080; termina TLS delante de él (proxy inverso o ingress) y reenvía `/` y `/api`.
+- Mantén la cuenta de administración y la contraseña inicial fuera del repositorio; rota las credenciales tras el primer inicio de sesión.
+- Revisa los hallazgos de seguridad registrados en el repositorio privado antes de exponer el servicio.
 
-## Architecture
+## Arquitectura
 
 ```
-browser ──► janus image (nginx :8080 ──/api──► Go API :8081) ──► PostgreSQL 16
+navegador ──► imagen janus (nginx :8080 ──/api──► API Go :8081) ──► PostgreSQL 16
 ```
 
-One application container holds the web client and the API; the database is the only separate service. The API applies the embedded migrations on startup (`JANUS_MIGRATE=true`), bootstraps the superuser when the database is empty and optionally seeds the example dataset. Uploaded photos and plans live in PostgreSQL, so the database volume is the only stateful volume.
+Un único contenedor de aplicación contiene el cliente web y la API; la base de datos es el único servicio separado. La API aplica las migraciones embebidas al arrancar (`JANUS_MIGRATE=true`), crea el superusuario cuando la base está vacía y, opcionalmente, siembra el conjunto de datos de ejemplo. Las fotos y los planos subidos viven en PostgreSQL, así que el volumen de la base de datos es el único volumen con estado.
 
-## Repository scope
+## Alcance del repositorio
 
-This public repository contains only:
+Este repositorio público contiene solo:
 
-- the published image references and the Compose file;
-- the runtime documentation and screenshots in this README;
-- the ISC [LICENSE](LICENSE).
+- las referencias de las imágenes publicadas y el archivo Compose;
+- la documentación de ejecución y las capturas de este README;
+- la [LICENCIA](LICENSE) ISC.
 
-It does **not** contain the application source, credentials or production data. The screenshots use fictional demo data.
+**No** contiene el código fuente de la aplicación, credenciales ni datos de producción. Las capturas usan datos de demostración ficticios.
 
-## License
+## Licencia
 
-Released under the [ISC License](LICENSE). The images and this documentation are distributed under the same terms; the source code is maintained in a private repository. Third-party components keep their own licences.
+Publicado bajo la [licencia ISC](LICENSE). Las imágenes y esta documentación se distribuyen con los mismos términos; el código fuente se mantiene en un repositorio privado. Los componentes de terceros conservan sus propias licencias.
