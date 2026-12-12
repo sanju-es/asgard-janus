@@ -104,6 +104,7 @@ Dos contenedores de aplicación: el frontend sirve el cliente y redirige `/api` 
 Este repositorio público contiene solo:
 
 - las referencias de las imágenes publicadas y el archivo Compose;
+- el workflow que construye y publica esas imágenes desde el código privado;
 - la documentación de ejecución y las capturas de este README;
 - la [LICENCIA](LICENSE) ISC.
 
