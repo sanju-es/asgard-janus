@@ -50,18 +50,19 @@ Abre <http://localhost:8080>.
 El primer arranque crea el superusuario `admin@janus.local` e imprime una contraseña temporal **una sola vez** en el log del contenedor:
 
 ```bash
-docker compose logs janus | grep -A2 "superuser created"
+docker compose logs backend | grep -A2 "superuser created"
 ```
 
 Inicia sesión, cambia la contraseña y explora los datos de ejemplo de seguridad y red. El catálogo de activos empieza vacío; las capturas de arriba usan un conjunto de datos de demostración aparte. El perfil del compose por defecto arranca en modo desarrollo, siembra los usuarios y la red de ejemplo y registra el correo en el log en vez de enviarlo. No es una configuración de producción.
 
-### Imagen publicada
+### Imágenes publicadas
 
 | Imagen | Propósito |
 | --- | --- |
-| `ghcr.io/sanju-es/asgard-janus:<tag>` | Un solo contenedor con la API de Go, las migraciones embebidas y el cliente Vue compilado servido por nginx; `/api` se redirige internamente |
+| `ghcr.io/sanju-es/asgard-janus-backend:<tag>` | API de Go, migraciones embebidas y seed; no se publica en el host |
+| `ghcr.io/sanju-es/asgard-janus-frontend:<tag>` | Cliente Vue compilado servido por nginx, que redirige `/api` al backend |
 
-Fija `JANUS_VERSION` en `.env` a una etiqueta publicada; `latest` es cómodo para una primera prueba, pero no para producción. El compose descarga esta imagen y arranca PostgreSQL 16 junto a ella.
+Fija `JANUS_VERSION` en `.env` a una etiqueta publicada; `latest` es cómodo para una primera prueba, pero no para producción. El compose descarga las dos imágenes y arranca PostgreSQL 16 junto a ellas.
 
 ## Configuración
 
@@ -93,10 +94,10 @@ Consulta [`.env.example`](.env.example) para ver el perfil de demostración comp
 ## Arquitectura
 
 ```
-navegador ──► imagen janus (nginx :8080 ──/api──► API Go :8081) ──► PostgreSQL 16
+navegador ──► frontend (nginx :80) ──/api──► backend (Go :8080) ──► PostgreSQL 16
 ```
 
-Un único contenedor de aplicación contiene el cliente web y la API; la base de datos es el único servicio separado. La API aplica las migraciones embebidas al arrancar (`JANUS_MIGRATE=true`), crea el superusuario cuando la base está vacía y, opcionalmente, siembra el conjunto de datos de ejemplo. Las fotos y los planos subidos viven en PostgreSQL, así que el volumen de la base de datos es el único volumen con estado.
+Dos contenedores de aplicación: el frontend sirve el cliente y redirige `/api` al backend, que aplica las migraciones embebidas al arrancar (`JANUS_MIGRATE=true`), crea el superusuario cuando la base está vacía y, opcionalmente, siembra el conjunto de datos de ejemplo. La base de datos es el único servicio con volumen; el backend no publica su puerto. Las fotos y los planos subidos viven en PostgreSQL, así que el volumen de la base de datos es el único volumen con estado.
 
 ## Alcance del repositorio
 
