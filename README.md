@@ -105,6 +105,7 @@ Este repositorio público contiene solo:
 
 - las referencias de las imágenes publicadas y el archivo Compose;
 - el workflow que construye y publica esas imágenes desde el código privado;
+- el resumen de cambios de cada versión publicado en [`CHANGELOG.md`](CHANGELOG.md);
 - la documentación de ejecución y las capturas de este README;
 - la [LICENCIA](LICENSE) ISC.
 
