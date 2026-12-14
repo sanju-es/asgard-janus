@@ -15,7 +15,7 @@ services:
       retries: 10
 
   backend:
-    image: ghcr.io/sanju-es/asgard-janus-backend:${JANUS_VERSION:-latest}
+    image: ghcr.io/sanju-es/asgard-janus-public-backend:${JANUS_VERSION:-latest}
     restart: unless-stopped
     environment:
       JANUS_ENV: ${JANUS_ENV:-dev}
@@ -39,7 +39,7 @@ services:
       retries: 12
 
   frontend:
-    image: ghcr.io/sanju-es/asgard-janus-frontend:${JANUS_VERSION:-latest}
+    image: ghcr.io/sanju-es/asgard-janus-public-frontend:${JANUS_VERSION:-latest}
     restart: unless-stopped
     environment:
       BACKEND_URL: http://backend:8080

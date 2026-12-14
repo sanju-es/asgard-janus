@@ -59,8 +59,8 @@ Inicia sesión, cambia la contraseña y explora los datos de ejemplo de segurida
 
 | Imagen | Propósito |
 | --- | --- |
-| `ghcr.io/sanju-es/asgard-janus-backend:<tag>` | API de Go, migraciones embebidas y seed; no se publica en el host |
-| `ghcr.io/sanju-es/asgard-janus-frontend:<tag>` | Cliente Vue compilado servido por nginx, que redirige `/api` al backend |
+| `ghcr.io/sanju-es/asgard-janus-public-backend:<tag>` | API de Go, migraciones embebidas y seed; no se publica en el host |
+| `ghcr.io/sanju-es/asgard-janus-public-frontend:<tag>` | Cliente Vue compilado servido por nginx, que redirige `/api` al backend |
 
 Fija `JANUS_VERSION` en `.env` a una etiqueta publicada; `latest` es cómodo para una primera prueba, pero no para producción. El compose descarga las dos imágenes y arranca PostgreSQL 16 junto a ellas.
 

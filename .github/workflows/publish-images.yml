@@ -40,8 +40,8 @@ jobs:
             org.opencontainers.image.source=https://github.com/sanju-es/asgard-janus
             org.opencontainers.image.url=https://github.com/sanju-es/asgard-janus
           tags: |
-            ghcr.io/sanju-es/asgard-janus-backend:${{ inputs.tag }}
-            ghcr.io/sanju-es/asgard-janus-backend:latest
+            ghcr.io/sanju-es/asgard-janus-public-backend:${{ inputs.tag }}
+            ghcr.io/sanju-es/asgard-janus-public-backend:latest
 
       - name: Build and push frontend
         uses: docker/build-push-action@v6
@@ -52,5 +52,5 @@ jobs:
             org.opencontainers.image.source=https://github.com/sanju-es/asgard-janus
             org.opencontainers.image.url=https://github.com/sanju-es/asgard-janus
           tags: |
-            ghcr.io/sanju-es/asgard-janus-frontend:${{ inputs.tag }}
-            ghcr.io/sanju-es/asgard-janus-frontend:latest
+            ghcr.io/sanju-es/asgard-janus-public-frontend:${{ inputs.tag }}
+            ghcr.io/sanju-es/asgard-janus-public-frontend:latest
